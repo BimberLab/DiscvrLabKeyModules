@@ -222,7 +222,12 @@ public class ReadDataImpl implements ReadData
 
     public File getFile2(boolean allowArchived)
     {
-        return getFile(2, _fileId2, false);
+        if (!isPairedEnd())
+        {
+            return null;
+        }
+
+        return getFile(2, _fileId2, allowArchived);
     }
 
     public void setFile(File f, int fileIdx)
@@ -251,7 +256,7 @@ public class ReadDataImpl implements ReadData
         List<Double> values = ts.getArrayList(Double.class);
         if (!values.isEmpty())
         {
-            return values.get(0).intValue();
+            return values.getFirst().intValue();
         }
 
         return 0;
@@ -260,13 +265,6 @@ public class ReadDataImpl implements ReadData
     @Transient
     private File getFile(int fileIdx, Long fileId, boolean allowArchived)
     {
-        // NOTE: this can occur for single-end date and File 2
-        if (fileId == null)
-        {
-            _cachedFiles.put(fileIdx, null);
-            return null;
-        }
-
         if (isArchived() && !allowArchived)
         {
             return null;
@@ -283,15 +281,18 @@ public class ReadDataImpl implements ReadData
         }
 
         File ret = null;
-        ExpData d = ExperimentService.get().getExpData(fileId);
-        if (d != null)
+        if (fileId != null)
         {
-            ret = d.getFile();
-        }
+            ExpData d = ExperimentService.get().getExpData(fileId);
+            if (d != null)
+            {
+                ret = d.getFile();
+            }
 
-        if (!isArchived() && ret != null && !ret.exists())
-        {
-            throw new IllegalArgumentException("File does not exist: " + ret.getPath());
+            if (!isArchived() && ret != null && !ret.exists())
+            {
+                throw new IllegalArgumentException("File does not exist: " + ret.getPath());
+            }
         }
 
         if (!isArchived())
