@@ -49,8 +49,8 @@
                         })
 
                         Object.keys(dataByCategory).sort().forEach(category => {
-                            div.append('<h4 style="font-weight: bold;">' + category + '</h4>').append('<ul>')
-                            const ul = div.children('ul')[0]
+                            const newDiv = div.append('<h4 style="font-weight: bold;">' + category + '</h4>')
+                            const ul = newDiv.append('<ul>')
                             dataByCategory[category].forEach(item => {
                                 ul.append(item[0])
                             })
