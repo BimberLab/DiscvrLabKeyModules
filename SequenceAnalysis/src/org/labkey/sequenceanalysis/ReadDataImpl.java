@@ -263,6 +263,7 @@ public class ReadDataImpl implements ReadData
         // NOTE: this can occur for single-end date and File 2
         if (fileId == null)
         {
+            _cachedFiles.put(fileIdx, null);
             return null;
         }
 
@@ -282,18 +283,15 @@ public class ReadDataImpl implements ReadData
         }
 
         File ret = null;
-        if (fileId != null)
+        ExpData d = ExperimentService.get().getExpData(fileId);
+        if (d != null)
         {
-            ExpData d = ExperimentService.get().getExpData(fileId);
-            if (d != null)
-            {
-                ret = d.getFile();
-            }
+            ret = d.getFile();
+        }
 
-            if (!isArchived() && ret != null && !ret.exists())
-            {
-                throw new IllegalArgumentException("File does not exist: " + ret.getPath());
-            }
+        if (!isArchived() && ret != null && !ret.exists())
+        {
+            throw new IllegalArgumentException("File does not exist: " + ret.getPath());
         }
 
         if (!isArchived())
