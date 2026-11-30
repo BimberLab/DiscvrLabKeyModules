@@ -260,6 +260,12 @@ public class ReadDataImpl implements ReadData
     @Transient
     private File getFile(int fileIdx, Long fileId, boolean allowArchived)
     {
+        // NOTE: this can occur for single-end date and File 2
+        if (fileId == null)
+        {
+            return null;
+        }
+
         if (isArchived() && !allowArchived)
         {
             return null;
