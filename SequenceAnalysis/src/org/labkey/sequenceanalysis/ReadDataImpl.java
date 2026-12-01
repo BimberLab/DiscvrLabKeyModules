@@ -316,7 +316,8 @@ public class ReadDataImpl implements ReadData
     @Transient
     public boolean isPairedEnd()
     {
-        return getFileId2() != null;
+        // NOTE: this can include ReadData that exist in the DB, which will have fileIds, and newly created ones that just have file objects:
+        return getFileId2() != null & _cachedFiles.get(2) != null;
     }
 
     @Override

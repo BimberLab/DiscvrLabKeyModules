@@ -394,7 +394,7 @@ public class ReadsetCreationTask extends PipelineJob.Task<ReadsetCreationTask.Fa
                 getJob().getLogger().debug(readDatasToCreate.size() + " file pairs to insert");
                 for (ReadDataImpl rd : readDatasToCreate)
                 {
-                    getJob().getLogger().debug("creating read data for readset: " + newRow.getReadsetId());
+                    getJob().getLogger().debug("creating read data for readset: " + newRow.getReadsetId() + ", is paired: " + rd.isPairedEnd());
                     if (newRow.getReadsetId() == null)
                     {
                         throw new PipelineJobException("no readsetId found for: " + newRow.getName());
@@ -493,6 +493,10 @@ public class ReadsetCreationTask extends PipelineJob.Task<ReadsetCreationTask.Fa
                 if (d.getFileId2() != null)
                 {
                     addQualityMetricsForReadset(model, d.getFileId2(), getJob());
+                }
+                else
+                {
+                    getJob().getLogger().debug("Readset lacks file 2, skipping metrics import");
                 }
 
                 if (settings.isRunFastqc())
