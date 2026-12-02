@@ -55,6 +55,7 @@ public class StudiesUserSchema extends SimpleUserSchema
     private static final Logger _log = LogHelper.getLogger(StudiesUserSchema.class, "Messages related to Studies Service");
     private static final String TABLE_EVENT_TYPES = "studyEventTypes";
     public static final String TABLE_ASSIGNMENT_BY_STUDY = "assignmentByStudy";
+    public static final String TABLE_ASSIGNMENT_BY_STUDY_USING_ID = "assignmentByStudyUsingId";
 
     public StudiesUserSchema(User user, Container container, DbSchema dbschema)
     {
@@ -71,6 +72,7 @@ public class StudiesUserSchema extends SimpleUserSchema
         if (StudiesServiceImpl.get().hasAssignmentDataset(getContainer()))
         {
             available.add(TABLE_ASSIGNMENT_BY_STUDY);
+            available.add(TABLE_ASSIGNMENT_BY_STUDY_USING_ID);
         }
 
         return Collections.unmodifiableSet(available);
@@ -173,6 +175,10 @@ public class StudiesUserSchema extends SimpleUserSchema
         else if (TABLE_ASSIGNMENT_BY_STUDY.equalsIgnoreCase(name))
         {
             return createAssignmentByStudyTable(getContainer());
+        }
+        else if (TABLE_ASSIGNMENT_BY_STUDY_USING_ID.equalsIgnoreCase(name))
+        {
+            return createAssignmentByStudyTableUsingId(getContainer());
         }
 
         //try to find it in propertySets
@@ -290,6 +296,55 @@ public class StudiesUserSchema extends SimpleUserSchema
         }
 
         return ti;
+    }
+
+    private TableInfo createAssignmentByStudyTableUsingId(Container c)
+    {
+        if (!StudiesServiceImpl.get().hasAssignmentDataset(c))
+        {
+            return null;
+        }
+
+        final String subjectSelectName = Objects.requireNonNull(StudyService.get()).getSubjectColumnName(getTargetContainer());
+        QueryDefinition qd = createQueryDef(TABLE_ASSIGNMENT_BY_STUDY_USING_ID);
+        qd.setSql(getAssignmentPivotSqlUsingStudyId(subjectSelectName));
+
+        List<QueryException> errors = new ArrayList<>();
+        TableInfo ti = qd.getTable(errors, true);
+        if (!errors.isEmpty()){
+            _log.error("Problem creating: " + TABLE_ASSIGNMENT_BY_STUDY_USING_ID);
+            for (QueryException e : errors)
+            {
+                _log.error(e.getMessage(), e);
+            }
+        }
+
+        if (ti != null)
+        {
+            MutableColumnInfo col = (MutableColumnInfo) ti.getColumn(subjectSelectName);
+            col.setKeyField(true);
+            col.setHidden(true);
+
+            ((MutableColumnInfo)ti.getColumn("lastStartDate")).setLabel("Most Recent Assignment Date");
+            if (ti instanceof AbstractTableInfo ati)
+            {
+                ati.setTitle("Assignment By Study (By Study ID)");
+            }
+        }
+
+        return ti;
+    }
+
+    private String getAssignmentPivotSqlUsingStudyId(final String subjectSelectName)
+    {
+        return "SELECT\n" +
+                "p." + subjectSelectName + ",\n" +
+                "p.cohortId.studyId as studyId,\n" +
+                "max(p.date) as lastStartDate\n" +
+                "FROM \"" + getTargetContainer().getPath() + "\".study.assignment p\n" +
+                "WHERE p.cohortId IS NOT NULL\n" +
+                "GROUP BY p." + subjectSelectName + ", p.cohortId.studyId\n" +
+                "PIVOT lastStartDate by studyId IN (select distinct s.rowId from studies.studies s)";
     }
 
     private String getAssignmentPivotSql(final String subjectSelectName)

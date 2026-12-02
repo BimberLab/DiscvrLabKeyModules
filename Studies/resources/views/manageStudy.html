@@ -31,32 +31,19 @@
                 if (LABKEY.getModuleContext('study')?.subject) {
                     const hasAssignmentDataset = !!LABKEY.getModuleContext('studies')?.hasAssignmentDataset
                     if (hasAssignmentDataset) {
-                        LABKEY.Query.selectRows({
-                            schemaName: 'studies',
-                            queryName: 'studies',
-                            columns: 'rowId,studyName',
-                            filterArray: [LABKEY.Filter.create('rowId', studyId)],
-                            failure: LDK.Utils.getErrorCallback(),
-                            success: function(results) {
-                                const studyName = results.rows?.[0].studyName;
-                                LDK.Assert.assertNotEmpty('StudyName was empty in manageStudy.view', studyName);
-
-                                const projectFieldName = 'allProjectsPivot/' + studyName + '::lastStartDate';
-                                const demographicsDefaultView = LABKEY.getModuleProperty('studies', 'demographicsDefaultView')
-                                LDK.Utils.getBasicQWP({
-                                    frame: 'portal',
-                                    title: LABKEY.moduleContext.study?.subject.nounPlural,
-                                    name: 'query-demographics',
-                                    schemaName: 'study',
-                                    queryName: 'demographics',
-                                    viewName: demographicsDefaultView,
-                                    filterArray: [LABKEY.Filter.create(projectFieldName, null, LABKEY.Filter.Types.NONBLANK)],
-                                    maxRows: 20,
-                                    renderTo: webpart.wrapperDivId + '-demographics'
-                                }).render();
-                            },
-                            scope: this
-                        });
+                        const projectFieldName = 'studyAssignmentById/' + studyId + '::lastStartDate';
+                        const demographicsDefaultView = LABKEY.getModuleProperty('studies', 'demographicsDefaultView')
+                        LDK.Utils.getBasicQWP({
+                            frame: 'portal',
+                            title: LABKEY.moduleContext.study?.subject.nounPlural,
+                            name: 'query-demographics',
+                            schemaName: 'study',
+                            queryName: 'demographics',
+                            viewName: demographicsDefaultView,
+                            filterArray: [LABKEY.Filter.create(projectFieldName, null, LABKEY.Filter.Types.NONBLANK)],
+                            maxRows: 20,
+                            renderTo: webpart.wrapperDivId + '-demographics'
+                        })
                     }
                 }
 
