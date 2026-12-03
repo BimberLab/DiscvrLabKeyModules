@@ -127,7 +127,9 @@ import org.labkey.api.util.FileType;
 import org.labkey.api.util.FileUtil;
 import org.labkey.api.util.HtmlString;
 import org.labkey.api.util.HtmlStringBuilder;
+import org.labkey.api.util.InputBuilder;
 import org.labkey.api.util.JsonUtil;
+import org.labkey.api.util.LinkBuilder;
 import org.labkey.api.util.NetworkDrive;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.util.Pair;
@@ -715,7 +717,10 @@ public class SequenceAnalysisController extends SpringActionController
                                 File target = new File(sf.getFilePath()).getParentFile();
                                 String relativePath = FileUtil.relativize(PipelineService.get().getPipelineRootSetting(run.getContainer()).getRootPath(), target, false);
                                 ActionURL url = PageFlowUtil.urlProvider(PipelineUrls.class).urlBrowse(sf.lookupContainer(), getViewContext().getActionURL(), relativePath);
-                                msg.append("Folder: ").unsafeAppend("<a href='" + url.toString() + "' target='_blank'>" + h(target.getPath()) + "</a><br><input type='hidden' name='jobIds' value='" + h(sf.getRowId()) + "'/>");
+                                msg.append("Folder: ")
+                                    .append(LinkBuilder.simpleLink(target.getPath(), url).target("_blank").noOpener())
+                                    .unsafeAppend("<br>")
+                                    .append(InputBuilder.hidden().name("jobIds").value(sf.getRowId()));
                             }
                         }
                         msg.unsafeAppend("<br>");
@@ -723,7 +728,7 @@ public class SequenceAnalysisController extends SpringActionController
                 }
             }
 
-            msg.unsafeAppend("<input type='hidden' name='doDelete' value='1'");
+            msg.append(InputBuilder.hidden().name("doDelete").value("1"));
 
             setTitle("Delete Sequence Records");
 
