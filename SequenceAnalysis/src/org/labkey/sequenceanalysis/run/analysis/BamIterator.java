@@ -26,9 +26,6 @@ import htsjdk.samtools.reference.ReferenceSequence;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.LogManager;
-import org.jmock.Expectations;
-import org.jmock.Mockery;
-import org.jmock.lib.legacy.ClassImposteriser;
 import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Before;
@@ -80,6 +77,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /**
  * User: bbimber
@@ -321,43 +322,9 @@ public class BamIterator
             Assert.assertNotNull(quals);
             Assert.assertEquals(8617, quals.size());
 
-            Mockery mock = new Mockery();
-            mock.setImposteriser(ClassImposteriser.INSTANCE);
-
-            final Logger log2 = mock.mock(Logger.class, "log2");
-            mock.checking(new Expectations() {{
-                oneOf(log2).info("Saving Coverage Results");
-                oneOf(log2).info("\tReference sequences saved: 1");
-                oneOf(log2).info("\tPositions saved by reference (may include indels, so total could exceed reference length):");
-                oneOf(log2).info("\tSIVmac239_Test: 8892");
-            }});
-
-            final Logger log3 = mock.mock(Logger.class, "log3");
-            mock.checking(new Expectations() {{
-                oneOf(log3).info("Saving NT SNP results");
-                oneOf(log3).info("\tReference sequences saved: 1");
-                oneOf(log3).info("\tSNPs saved by reference:");
-                oneOf(log3).info("\tSIVmac239_Test: 240");
-            }});
-
-            final Logger log4 = mock.mock(Logger.class, "log4");
-            mock.checking(new Expectations() {{
-                oneOf(log4).info("Saving AA SNP Results");
-                oneOf(log4).info("\tTotal AA Reference sequences encountered: 11");
-                oneOf(log4).info("\tTotal alignments discarded due to low mapping quality: 0");
-                oneOf(log4).info("\tSNPs saved by reference:");
-                oneOf(log4).info("\tSIVmac239_Test Nef: 9");
-                oneOf(log4).info("\tSIVmac239_Test Tat: 22");
-                oneOf(log4).info("\tSIVmac239_Test Env ARF 10: 10");
-                oneOf(log4).info("\tSIVmac239_Test vpX: 14");
-                oneOf(log4).info("\tSIVmac239_Test Env: 50");
-                oneOf(log4).info("\tSIVmac239_Test Rev: 9");
-                oneOf(log4).info("\tSIVmac239_Test Vif: 20");
-                oneOf(log4).info("\tSIVmac239_Test Gag: 23");
-                oneOf(log4).info("\tSIVmac239_Test Env ARF 1: 6");
-                oneOf(log4).info("\tSIVmac239_Test vpR: 10");
-                oneOf(log4).info("\tSIVmac239_Test Pol: 86");
-            }});
+            Logger log2 = mock(Logger.class, "log2");
+            Logger log3 = mock(Logger.class, "log3");
+            Logger log4 = mock(Logger.class, "log4");
 
             File refFasta = getRefFasta();
             NtCoverageAggregator agg2 = new NtCoverageAggregator(log2, refFasta, agg1, params);
@@ -395,9 +362,43 @@ public class BamIterator
 
             List<Map<String, Object>> results = agg5.getResults(TestContext.get().getUser(), _project, m);
 
+            verifyLoggedExactly(log2,
+                    "Saving Coverage Results",
+                    "\tReference sequences saved: 1",
+                    "\tPositions saved by reference (may include indels, so total could exceed reference length):",
+                    "\tSIVmac239_Test: 8892");
+            verifyLoggedExactly(log3,
+                    "Saving NT SNP results",
+                    "\tReference sequences saved: 1",
+                    "\tSNPs saved by reference:",
+                    "\tSIVmac239_Test: 240");
+            verifyLoggedExactly(log4,
+                    "Saving AA SNP Results",
+                    "\tTotal AA Reference sequences encountered: 11",
+                    "\tTotal alignments discarded due to low mapping quality: 0",
+                    "\tSNPs saved by reference:",
+                    "\tSIVmac239_Test Nef: 9",
+                    "\tSIVmac239_Test Tat: 22",
+                    "\tSIVmac239_Test Env ARF 10: 10",
+                    "\tSIVmac239_Test vpX: 14",
+                    "\tSIVmac239_Test Env: 50",
+                    "\tSIVmac239_Test Rev: 9",
+                    "\tSIVmac239_Test Vif: 20",
+                    "\tSIVmac239_Test Gag: 23",
+                    "\tSIVmac239_Test Env ARF 1: 6",
+                    "\tSIVmac239_Test vpR: 10",
+                    "\tSIVmac239_Test Pol: 86");
+
 
             //TODO: write test
 
+        }
+
+        private static void verifyLoggedExactly(Logger log, String... lines)
+        {
+            for (String line : lines)
+                verify(log).info(line);
+            verifyNoMoreInteractions(log);
         }
 
         private static File getSampleDataDir()
