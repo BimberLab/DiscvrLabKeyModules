@@ -193,7 +193,6 @@ public class DeepVariantAnalysis extends AbstractCommandPipelineStep<DeepVariant
 
         public void execute(File inputBam, File refFasta, File outputGvcf, boolean retainVcf, PipelineOutputTracker tracker, String binVersion, List<String> extraArgs, PipelineContext ctx, int cpuBuffer) throws PipelineJobException
         {
-            File workDir = outputGvcf.getParentFile();
             File outputVcf = new File(outputGvcf.getPath().replaceAll(".g.vcf", ".vcf"));
             if (!retainVcf)
             {
@@ -245,6 +244,11 @@ public class DeepVariantAnalysis extends AbstractCommandPipelineStep<DeepVariant
             wrapper.addToDockerEnvironment("MKL_NUM_THREADS", "1");
             wrapper.addToDockerEnvironment("TF_NUM_INTEROP_THREADS", "1");
             wrapper.addToDockerEnvironment("TF_NUM_INTRAOP_THREADS", "1");
+            wrapper.addToDockerEnvironment("XLA_FLAGS", "--xla_cpu_multi_thread_eigen=false");
+
+            File tmpDir = FileUtil.appendName(ctx.getWorkingDirectory(), "deepvariant.tmpDir");
+            tracker.addIntermediateFile(tmpDir);
+            wrapper.setTmpDir(tmpDir);
 
             wrapper.executeWithDocker(bashArgs, ctx.getWorkingDirectory(), tracker, inputFiles);
 
