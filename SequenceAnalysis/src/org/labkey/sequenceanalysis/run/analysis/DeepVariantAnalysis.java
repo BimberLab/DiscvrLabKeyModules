@@ -248,8 +248,10 @@ public class DeepVariantAnalysis extends AbstractCommandPipelineStep<DeepVariant
 
             File tmpDir = FileUtil.appendName(ctx.getWorkingDirectory(), "deepvariant.tmpDir");
             tracker.addIntermediateFile(tmpDir);
-            wrapper.setTmpDir(tmpDir);
+            wrapper.addToDockerEnvironment("TMPDIR", tmpDir.getPath());
 
+            bashArgs.add("--intermediate_results_dir=" + tmpDir.getPath());
+            
             wrapper.executeWithDocker(bashArgs, ctx.getWorkingDirectory(), tracker, inputFiles);
 
             if (!outputGvcf.exists())
