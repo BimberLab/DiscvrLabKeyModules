@@ -297,17 +297,25 @@ public class CellRangerFeatureBarcodeHandler extends AbstractParameterizedOutput
             {
                 String prefix = FileUtil.makeLegalName(rs.getName() + "_");
                 File outputHtml = FileUtil.appendName(outsdir, "web_summary.html");
-                if (!outputHtml.exists())
-                {
-                    throw new PipelineJobException("Unable to find file: " + outputHtml.getPath());
-                }
-
                 File outputHtmlRename = FileUtil.appendName(outsdir, prefix + outputHtml.getName());
-                if (outputHtmlRename.exists())
+
+                if (outputHtmlRename.exists() && !outputHtml.exists())
                 {
-                    outputHtmlRename.delete();
+                    ctx.getLogger().debug("Moved HTML already exists: {}", outputHtmlRename.getPath());
                 }
-                FileUtils.moveFile(outputHtml, outputHtmlRename);
+                else
+                {
+                    if (!outputHtml.exists())
+                    {
+                        throw new PipelineJobException("Unable to find file: " + outputHtml.getPath());
+                    }
+
+                    if (outputHtmlRename.exists())
+                    {
+                        outputHtmlRename.delete();
+                    }
+                    FileUtils.moveFile(outputHtml, outputHtmlRename);
+                }
 
                 String description = "Version: " + wrapper.getVersionString();
                 if (ctx.getParams().optBoolean("useGEX", false))
