@@ -316,7 +316,7 @@ public class CellRangerFeatureBarcodeHandler extends AbstractParameterizedOutput
                 }
                 output.addSequenceOutput(outputHtmlRename, rs.getName() + " 10x " + rs.getApplication() + " Summary", "10x Run Summary", rs.getRowId(), null, null, description);
 
-                File rawCounts = FileUtil.appendName(outsdir, "raw_feature_bc_matrix/matrix.mtx.gz");
+                File rawCounts = FileUtil.appendPath(outsdir, Path.parse("raw_feature_bc_matrix/matrix.mtx.gz"));
                 if (rawCounts.exists())
                 {
                     output.addSequenceOutput(rawCounts, rs.getName() + ": " + rs.getApplication() + " Raw Counts", category, rs.getRowId(), null, null, description);
