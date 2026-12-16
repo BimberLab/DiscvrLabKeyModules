@@ -294,6 +294,7 @@ public class SequenceTriggerHelper
             rd1.setModified(new Date());
             rd1.setCreatedBy(_user.getUserId());
             rd1.setModifiedBy(_user.getUserId());
+            rd1.setArchived(true);
             rd1.setSra_accession(token);
             rd1.setArchived(true);
 

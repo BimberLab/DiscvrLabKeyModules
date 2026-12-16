@@ -664,7 +664,7 @@ public class CellRangerGexCountStep extends AbstractAlignmentPipelineStep<CellRa
                 }
             }
 
-            File il = FileUtil.appendName(exe.getParentFile(), "../lib/python/cellranger/barcodes/" + _inclusionListFile);
+            File il = FileUtil.appendPath(exe.getParentFile().getParentFile(), org.labkey.api.util.Path.parse("lib/python/cellranger/barcodes/" + _inclusionListFile));
             if (!il.exists())
             {
                 throw new PipelineJobException("Unable to find file: " + il.getPath());
