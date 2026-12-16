@@ -30,7 +30,7 @@ Ext4.define('Laboratory.panel.StudiesFilterType', {
                 width: 265,
                 itemId: 'studyField',
                 displayField: 'studyName',
-                valueField: 'studyName',
+                valueField: 'nameAndRowId',
                 multiSelect: false,
                 forceSelection: true,
                 triggerAction: 'all',
@@ -39,8 +39,16 @@ Ext4.define('Laboratory.panel.StudiesFilterType', {
                     type: 'labkey-store',
                     schemaName: 'studies',
                     queryName: 'studies',
-                    columns: 'studyName',
-                    autoLoad: true
+                    columns: 'studyName,rowid',
+                    autoLoad: true,
+                    listeners: {
+                        scope: this,
+                        load: function(store) {
+                            store.each(function(rec){
+                                rec.set('nameAndRowId', rec.get('rowid') + '<>' + rec.get('studyName'));
+                            }, this)
+                        }
+                    }
                 },
                 value: Ext4.isArray(ctx.studies) ? ctx.studies.join(';') : ctx.studies
             }]
@@ -78,8 +86,11 @@ Ext4.define('Laboratory.panel.StudiesFilterType', {
             return filterArray;
         }
 
-        const studyName = filters.studies[0];
-        const projectFieldName = 'allProjectsPivot/' + studyName + '::lastStartDate';
+        var rowIdAndStudy = filters.studies[0];
+        LDK.Assert.assertNotEmpty('rowIdAndStudy was empty in StudiesFilterType: ' + rowIdAndStudy, rowIdAndStudy)
+
+        rowIdAndStudy = rowIdAndStudy?.split('<>')[0]
+        const projectFieldName = 'studyAssignmentById/' + rowIdAndStudy + '::lastStartDate';
         filterArray.nonRemovable.push(LABKEY.Filter.create(projectFieldName, null, LABKEY.Filter.Types.NONBLANK));
 
         return filterArray;
@@ -87,7 +98,7 @@ Ext4.define('Laboratory.panel.StudiesFilterType', {
 
     isValid: function(){
         var val = this.down('#studyField').getValue();
-        if (!val || !val.length){
+        if (!val) {
             return false;
         }
 
@@ -108,25 +119,26 @@ Ext4.define('Laboratory.panel.StudiesFilterType', {
 
     getTitle: function(){
         var studies = this.getStudies();
-
         if (studies && studies.length){
-            return studies.join(', ');
+            return studies.map(val => {
+                return val.split('<>')[1]
+            }).join(', ');
         }
 
         return '';
     },
 
     getStudies: function(){
-        var projectArray = this.down('#studyField').getValue();
-        if (projectArray && !Ext4.isArray(projectArray)) {
-            projectArray = [projectArray];
+        var studyIds = this.down('#studyField').getValue();
+        if (studyIds && !Ext4.isArray(studyIds)) {
+            studyIds = [studyIds];
         }
 
-        if (projectArray && projectArray.length > 0){
-            projectArray = Ext4.unique(projectArray);
-            projectArray.sort();
+        if (studyIds && studyIds.length > 0){
+            studyIds = Ext4.unique(studyIds);
+            studyIds.sort();
         }
 
-        return projectArray;
+        return studyIds;
     }
 });
