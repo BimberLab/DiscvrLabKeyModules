@@ -297,17 +297,25 @@ public class CellRangerFeatureBarcodeHandler extends AbstractParameterizedOutput
             {
                 String prefix = FileUtil.makeLegalName(rs.getName() + "_");
                 File outputHtml = FileUtil.appendName(outsdir, "web_summary.html");
-                if (!outputHtml.exists())
-                {
-                    throw new PipelineJobException("Unable to find file: " + outputHtml.getPath());
-                }
-
                 File outputHtmlRename = FileUtil.appendName(outsdir, prefix + outputHtml.getName());
-                if (outputHtmlRename.exists())
+
+                if (outputHtmlRename.exists() && !outputHtml.exists())
                 {
-                    outputHtmlRename.delete();
+                    ctx.getLogger().debug("Moved HTML already exists: {}", outputHtmlRename.getPath());
                 }
-                FileUtils.moveFile(outputHtml, outputHtmlRename);
+                else
+                {
+                    if (!outputHtml.exists())
+                    {
+                        throw new PipelineJobException("Unable to find file: " + outputHtml.getPath());
+                    }
+
+                    if (outputHtmlRename.exists())
+                    {
+                        outputHtmlRename.delete();
+                    }
+                    FileUtils.moveFile(outputHtml, outputHtmlRename);
+                }
 
                 String description = "Version: " + wrapper.getVersionString();
                 if (ctx.getParams().optBoolean("useGEX", false))
@@ -316,7 +324,7 @@ public class CellRangerFeatureBarcodeHandler extends AbstractParameterizedOutput
                 }
                 output.addSequenceOutput(outputHtmlRename, rs.getName() + " 10x " + rs.getApplication() + " Summary", "10x Run Summary", rs.getRowId(), null, null, description);
 
-                File rawCounts = FileUtil.appendName(outsdir, "raw_feature_bc_matrix/matrix.mtx.gz");
+                File rawCounts = FileUtil.appendPath(outsdir, Path.parse("raw_feature_bc_matrix/matrix.mtx.gz"));
                 if (rawCounts.exists())
                 {
                     output.addSequenceOutput(rawCounts, rs.getName() + ": " + rs.getApplication() + " Raw Counts", category, rs.getRowId(), null, null, description);

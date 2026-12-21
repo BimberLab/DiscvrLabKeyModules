@@ -79,9 +79,10 @@ public class StudiesTableCustomizer implements TableCustomizer
 
     private void addProjectAssignmentColumns(AbstractTableInfo ati)
     {
-        final String pivotColName = "allProjectsPivot";
+        final String pivotColName = "studyAssignmentByName";
         if (ati.getColumn(pivotColName) != null)
         {
+            // Skip both since they are applies together:
             return;
         }
 
@@ -106,6 +107,7 @@ public class StudiesTableCustomizer implements TableCustomizer
 
         Container target = ati.getUserSchema().getContainer().isWorkbookOrTab() ? ati.getUserSchema().getContainer().getParent() : ati.getUserSchema().getContainer();
 
+        // studyAssignmentByName:
         UserSchema studiesUs = QueryService.get().getUserSchema(ati.getUserSchema().getUser(), target, StudiesSchema.NAME);
         BaseColumnInfo col2 = new ExprColumn(ati, FieldKey.fromString(pivotColName), subjectCol.getValueSql(ExprColumn.STR_TABLE_ALIAS), subjectCol.getJdbcType(), subjectCol);
         col2.setLabel("Assignment By Study");
@@ -122,5 +124,28 @@ public class StudiesTableCustomizer implements TableCustomizer
         col2.setFk(new QueryForeignKey(studiesUs, null, studiesUs, target, StudiesUserSchema.TABLE_ASSIGNMENT_BY_STUDY, subjectColumnName, subjectColumnName));
 
         ati.addColumn(col2);
+
+        // Version using studyId, not label:
+        final String pivotColName2 = "studyAssignmentById";
+        if (ati.getColumn(pivotColName2) != null)
+        {
+            return;
+        }
+
+        BaseColumnInfo col3 = new ExprColumn(ati, FieldKey.fromString(pivotColName2), subjectCol.getValueSql(ExprColumn.STR_TABLE_ALIAS), subjectCol.getJdbcType(), subjectCol);
+        col3.setLabel("Assignment By Study (Using Id)");
+        col3.setName(pivotColName2);
+        col3.setCalculated(true);
+        col3.setShownInInsertView(false);
+        col3.setShownInUpdateView(false);
+        col3.setDescription("Shows groups to which this subject belonged at any point in time.");
+        col3.setHidden(true);
+        col3.setReadOnly(true);
+        col3.setIsUnselectable(true);
+        col3.setUserEditable(false);
+        col3.setKeyField(false);
+        col3.setFk(new QueryForeignKey(studiesUs, null, studiesUs, target, StudiesUserSchema.TABLE_ASSIGNMENT_BY_STUDY_USING_ID, subjectColumnName, subjectColumnName));
+
+        ati.addColumn(col3);
     }
 }
