@@ -40,7 +40,9 @@ import org.labkey.api.security.RequiresPermission;
 import org.labkey.api.security.RequiresSiteAdmin;
 import org.labkey.api.security.permissions.AdminPermission;
 import org.labkey.api.security.permissions.ReadPermission;
+import org.labkey.api.util.DOM;
 import org.labkey.api.util.HtmlString;
+import org.labkey.api.util.HtmlStringBuilder;
 import org.labkey.api.util.PageFlowUtil;
 import org.labkey.api.util.URLHelper;
 import org.labkey.api.view.ActionURL;
@@ -64,6 +66,15 @@ public class ClusterController extends SpringActionController
 {
     private static final DefaultActionResolver _actionResolver = new DefaultActionResolver(ClusterController.class);
     public static final String NAME = "cluster";
+
+    private static HtmlView jobIdsConfirmView(String intro, JobIdsForm form)
+    {
+        return new HtmlView(DOM.createHtmlFragment(
+            intro + " To continue, enter a comma-delimited list of Job IDs and hit submit:",
+            DOM.BR(), DOM.BR(),
+            DOM.LABEL("Enter Job ID(s): "), DOM.INPUT(DOM.at(DOM.Attribute.name, "jobIds", DOM.Attribute.value, form.getJobIds())), DOM.BR()
+        ));
+    }
 
     private static final Logger _log = LogManager.getLogger(ClusterController.class);
 
@@ -90,7 +101,7 @@ public class ClusterController extends SpringActionController
         @Override
         public ModelAndView getConfirmView(Object form, BindException errors) throws Exception
         {
-            return HtmlView.unsafe("This will run a very simple test pipeline job against all configured cluster engines.  This is designed to help make sure your site's configuration is functional.  Do you want to continue?<br><br>");
+            return new HtmlView(HtmlStringBuilder.of("This will run a very simple test pipeline job against all configured cluster engines.  This is designed to help make sure your site's configuration is functional.  Do you want to continue?").append(HtmlString.BR).append(HtmlString.BR));
         }
 
         @Override
@@ -124,16 +135,14 @@ public class ClusterController extends SpringActionController
         }
 
         @Override
-        public ModelAndView getConfirmView(JobIdsForm form, BindException errors) throws Exception
+        public ModelAndView getConfirmView(JobIdsForm form, BindException errors)
         {
 
-            return new HtmlView(HtmlString.unsafe("This will change the status of the pipeline job with the provided ID to Cancelled.  It is intended to help the situation when the normal UI leave a job in a perpetual 'Cancelling' state." +
-                    "To continue, enter a comma-delimited list of Job IDs and hit submit:<br><br>" +
-                    "<label>Enter Job ID(s): </label><input name=\"jobIds\" value = \"" + HtmlString.of(form.getJobIds()) + "\"><br>"));
+            return jobIdsConfirmView("This will change the status of the pipeline job with the provided ID to Cancelled. It is intended to help the situation when the normal UI leave a job in a perpetual 'Cancelling' state.", form);
         }
 
         @Override
-        public boolean handlePost(JobIdsForm form, BindException errors) throws Exception
+        public boolean handlePost(JobIdsForm form, BindException errors)
         {
             String jobIDs = StringUtils.trimToNull(form.getJobIds());
             if (jobIDs == null)
@@ -230,16 +239,18 @@ public class ClusterController extends SpringActionController
         }
 
         @Override
-        public ModelAndView getConfirmView(ResetPipelineJobLogFileForm form, BindException errors) throws Exception
+        public ModelAndView getConfirmView(ResetPipelineJobLogFileForm form, BindException errors)
         {
-            return new HtmlView(HtmlString.unsafe("This will change the PipelineJob log file path for the selected job to the path below." +
-                    "<br><br>" +
-                    "<label>Enter Job ID(s): </label><input name=\"jobId\"><br>" +
-                    "<label>New Filepath: </label><input name=\"filePath\"><br>"));
+            return new HtmlView(DOM.createHtmlFragment(
+                "This will change the PipelineJob log file path for the selected job to the path below.",
+                DOM.BR(), DOM.BR(),
+                DOM.LABEL("Enter Job ID(s): "), DOM.INPUT(DOM.at(DOM.Attribute.name, "jobId")), DOM.BR(),
+                DOM.LABEL("New Filepath: "), DOM.INPUT(DOM.at(DOM.Attribute.name, "filePath")), DOM.BR()
+            ));
         }
 
         @Override
-        public boolean handlePost(ResetPipelineJobLogFileForm form, BindException errors) throws Exception
+        public boolean handlePost(ResetPipelineJobLogFileForm form, BindException errors)
         {
             if (form.getJobId() == 0)
             {
@@ -295,15 +306,13 @@ public class ClusterController extends SpringActionController
         }
 
         @Override
-        public ModelAndView getConfirmView(JobIdsForm form, BindException errors) throws Exception
+        public ModelAndView getConfirmView(JobIdsForm form, BindException errors)
         {
-            return new HtmlView(HtmlString.unsafe("This will attempt to re-queue existing pipeline jobs using their serialized JSON text files.  It is intended as a workaround for the situation where a job has been marked complete." +
-                    "To continue, enter a comma-delimited list of Job IDs and hit submit:<br><br>" +
-                    "<label>Enter Job ID(s): </label><input name=\"jobIds\" value=\"" + HtmlString.of(form.getJobIds()) + "\"><br>"));
+            return jobIdsConfirmView("This will attempt to re-queue existing pipeline jobs using their serialized JSON text files.  It is intended as a workaround for the situation where a job has been marked complete.", form);
         }
 
         @Override
-        public boolean handlePost(JobIdsForm form, BindException errors) throws Exception
+        public boolean handlePost(JobIdsForm form, BindException errors)
         {
             String jobIDs = StringUtils.trimToNull(form.getJobIds());
             if (jobIDs == null)
@@ -393,15 +402,13 @@ public class ClusterController extends SpringActionController
         }
 
         @Override
-        public ModelAndView getConfirmView(JobIdsForm form, BindException errors) throws Exception
+        public ModelAndView getConfirmView(JobIdsForm form, BindException errors)
         {
-            return new HtmlView(HtmlString.unsafe("This will read the serialized job JSON and replace the database JobStore it." +
-                    "To continue, enter a comma-delimited list of Job IDs and hit submit:<br><br>" +
-                    "<label>Enter Job ID(s): </label><input name=\"jobIds\" value=\"" + HtmlString.of(form.getJobIds()) + "\"><br>"));
+            return jobIdsConfirmView("This will read the serialized job JSON and replace the database JobStore it.", form);
         }
 
         @Override
-        public boolean handlePost(JobIdsForm form, BindException errors) throws Exception
+        public boolean handlePost(JobIdsForm form, BindException errors)
         {
             String jobIDs = StringUtils.trimToNull(form.getJobIds());
             if (jobIDs == null)

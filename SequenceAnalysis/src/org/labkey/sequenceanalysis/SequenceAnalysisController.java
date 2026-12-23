@@ -122,6 +122,7 @@ import org.labkey.api.sequenceanalysis.pipeline.SequenceOutputHandler;
 import org.labkey.api.sequenceanalysis.pipeline.SequencePipelineService;
 import org.labkey.api.sequenceanalysis.pipeline.ToolParameterDescriptor;
 import org.labkey.api.sequenceanalysis.pipeline.VariantProcessingStep;
+import org.labkey.api.util.DOM;
 import org.labkey.api.util.ExceptionUtil;
 import org.labkey.api.util.FileType;
 import org.labkey.api.util.FileUtil;
@@ -5016,12 +5017,14 @@ public class SequenceAnalysisController extends SpringActionController
         }
 
         @Override
-        public ModelAndView getConfirmView(UpdateExpDataPathForm form, BindException errors) throws Exception
+        public ModelAndView getConfirmView(UpdateExpDataPathForm form, BindException errors)
         {
-            return new HtmlView(HtmlString.unsafe("This will update the DataFileUrl on the selected ExpData to the path provided. This should be a full URI, such as file:///my/path/myFile.txt." +
-                    "<br><br>" +
-                    "<label>ExpData ID: </label><input name=\"rowId\" value = \"" + HtmlString.of(form.getRowId() > 0 ? form.getRowId() : "") + "\"><br>" +
-                    "<label>DataFileUrl </label><input name=\"dataFileUrl\" value = \"" + HtmlString.of(form.getDataFileUrl()) + "\"><br>"));
+            return new HtmlView(DOM.createHtmlFragment(
+                "This will update the DataFileUrl on the selected ExpData to the path provided. This should be a full URI, such as file:///my/path/myFile.txt.",
+                DOM.BR(), DOM.BR(),
+                DOM.LABEL("ExpData ID: "), DOM.INPUT(DOM.at(DOM.Attribute.name, "rowId", DOM.Attribute.value, form.getRowId() > 0 ? form.getRowId() : "")), DOM.BR(),
+                DOM.LABEL("DataFileUrl "), DOM.INPUT(DOM.at(DOM.Attribute.name, "dataFileUrl", DOM.Attribute.value, form.getDataFileUrl())), DOM.BR()
+            ));
         }
 
         @Override
@@ -5251,11 +5254,13 @@ public class SequenceAnalysisController extends SpringActionController
         }
 
         @Override
-        public ModelAndView getConfirmView(CreateExpDataForFileForm form, BindException errors) throws Exception
+        public ModelAndView getConfirmView(CreateExpDataForFileForm form, BindException errors)
         {
-            return new HtmlView(HtmlString.unsafe("This will create a new ExpData with a DataFileUrl pointing to the provided URI. This should be a full URI, such as file:///my/path/myFile.txt." +
-                    "<br><br>" +
-                    "<label>DataFileUrl </label><input name=\"dataFileUrl\" value = \"" + HtmlString.of(form.getDataFileUrl()) + "\"><br>"));
+            return new HtmlView(DOM.createHtmlFragment(
+                "This will create a new ExpData with a DataFileUrl pointing to the provided URI. This should be a full URI, such as file:///my/path/myFile.txt.",
+                DOM.BR(), DOM.BR(),
+                DOM.LABEL("DataFileUrl "), DOM.INPUT(DOM.at(DOM.Attribute.name, "dataFileUrl", DOM.Attribute.value, form.getDataFileUrl())), DOM.BR()
+            ));
         }
 
         @Override
