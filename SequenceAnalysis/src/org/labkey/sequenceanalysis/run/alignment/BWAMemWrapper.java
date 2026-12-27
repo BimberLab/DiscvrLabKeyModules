@@ -72,6 +72,7 @@ public class BWAMemWrapper extends BWAWrapper
             extraArgs.add("'" + StringUtils.join(rg, "\\t") + "'");
 
             double threadsForSamtools = getProvider().getParameterByName("threadsForSamtools").extractValue(getPipelineCtx().getJob(), getProvider(), getStepIdx(), Double.class, 0.0);
+            int bwaErrorLevel = getProvider().getParameterByName("bwaErrorLevel").extractValue(getPipelineCtx().getJob(), getProvider(), getStepIdx(), Integer.class, 1);
 
             int threadsForSamtoolsInt;
             if (threadsForSamtools < 1.0)
@@ -92,7 +93,7 @@ public class BWAMemWrapper extends BWAWrapper
                 threadsForSamtoolsInt = (int)threadsForSamtools;
             }
 
-            getWrapper().performMemAlignment(getPipelineCtx().getJob(), output, inputFastq1, inputFastq2, outputDirectory, referenceGenome, basename, extraArgs, threadsForSamtoolsInt);
+            getWrapper().performMemAlignment(getPipelineCtx().getJob(), output, inputFastq1, inputFastq2, outputDirectory, referenceGenome, basename, extraArgs, threadsForSamtoolsInt, bwaErrorLevel);
         }
     }
 
@@ -124,11 +125,14 @@ public class BWAMemWrapper extends BWAWrapper
                 }}, null),
                 ToolParameterDescriptor.create("threadsForSamtools", "Threads For Samtools View", "If provided, the threads for BWA will be reduced by this value, and these will be given to samtools view. If this value is <1, it will be treated as a fraction of cores (rounded down). If above 1, it will be treated as total cores. We recommend about 0.20 of threads", "ldk-numberfield", new JSONObject(){{
                     put("minValue", 0);
-                }}, 0.2)
+                }}, 0.2),
+                ToolParameterDescriptor.create("bwaErrorLevel", "BWA Reporting Level", "Integer value used for BWA mem error reporting (-v). A value of 1 reports errors only. The default (3) is verbose, but can help debugging", "ldk-numberfield", new JSONObject(){{
+                    put("minValue", 0);
+                }}, 1)
         );
     }
 
-    public void performMemAlignment(PipelineJob job, AlignmentOutputImpl output, File inputFastq1, @Nullable File inputFastq2, File outputDirectory, ReferenceGenome referenceGenome, String basename, List<String> additionalArgs, int threadsForSamtools) throws PipelineJobException
+    public void performMemAlignment(PipelineJob job, AlignmentOutputImpl output, File inputFastq1, @Nullable File inputFastq2, File outputDirectory, ReferenceGenome referenceGenome, String basename, List<String> additionalArgs, int threadsForSamtools, int bwaErrorLevel) throws PipelineJobException
     {
         setOutputDir(outputDirectory);
 
@@ -139,7 +143,7 @@ public class BWAMemWrapper extends BWAWrapper
         bwaArgs.add(getExe().getPath());
         bwaArgs.add("mem");
         bwaArgs.add("-v");
-        bwaArgs.add("1");
+        bwaArgs.add(String.valueOf(bwaErrorLevel));
         if (additionalArgs != null)
         {
             bwaArgs.addAll(additionalArgs);
@@ -172,6 +176,8 @@ public class BWAMemWrapper extends BWAWrapper
 
         List<String> bashArgs = new ArrayList<>();
         bashArgs.add("/bin/bash");
+        bashArgs.add("-o");
+        bashArgs.add("pipefail");
         bashArgs.add("-c");
         bashArgs.add(StringUtils.join(bwaArgs, " ") + " | " + StringUtils.join(samtoolsArgs, " "));
 

@@ -76,7 +76,7 @@ public class FilterReadsStep extends AbstractPipelineStep implements Preprocessi
 
         AlignmentOutputImpl alignmentOutput = new AlignmentOutputImpl();
         String basename = SequenceAnalysisService.get().getUnzippedBaseName(inputFile.getName()) + ".filterAlign";
-        wrapper.performMemAlignment(getPipelineCtx().getJob(), alignmentOutput, inputFile, inputFile2, outputDir, genome, basename, bwaArgs, 0);
+        wrapper.performMemAlignment(getPipelineCtx().getJob(), alignmentOutput, inputFile, inputFile2, outputDir, genome, basename, bwaArgs, 0, 1);
 
         SequencePipelineService.get().ensureBamIndex(alignmentOutput.getBAM(), getPipelineCtx().getLogger(), true);
         
