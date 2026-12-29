@@ -72,8 +72,6 @@ public class BWAMemWrapper extends BWAWrapper
             extraArgs.add("'" + StringUtils.join(rg, "\\t") + "'");
 
             double threadsForSamtools = getProvider().getParameterByName("threadsForSamtools").extractValue(getPipelineCtx().getJob(), getProvider(), getStepIdx(), Double.class, 0.0);
-            int bwaErrorLevel = getProvider().getParameterByName("bwaErrorLevel").extractValue(getPipelineCtx().getJob(), getProvider(), getStepIdx(), Integer.class, 1);
-
             int threadsForSamtoolsInt;
             if (threadsForSamtools < 1.0)
             {
