@@ -808,7 +808,7 @@ public class SequenceIntegrationTests
 
                 Assert.assertEquals("Incorrect read number", 3260L, FastqUtils.getSequenceCount(fq));
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
                 throw e;
@@ -855,7 +855,7 @@ public class SequenceIntegrationTests
 
                 Assert.assertEquals("Incorrect read number", 211L, FastqUtils.getSequenceCount(fq));
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
                 throw e;
@@ -997,7 +997,7 @@ public class SequenceIntegrationTests
                 verifyFileOutputs(basedir, expectedOutputs);
                 verifyFileInputs(basedir, fileNames, config, prefix, c);
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
                 throw e;
@@ -1137,7 +1137,7 @@ public class SequenceIntegrationTests
                 validateReadsets(jobs, config, 4);
                 validateBarcodeFastqs(expectedOutputs);
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
                 throw e;
@@ -1183,7 +1183,7 @@ public class SequenceIntegrationTests
                 validateReadsets(jobs, config, 4);
                 validateBarcodeFastqs(expectedOutputs);
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
 
@@ -1252,7 +1252,7 @@ public class SequenceIntegrationTests
                 verifyFileInputs(basedir, fileNames, config, prefix, c);
                 validateReadsets(jobs, config);
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
 
@@ -1310,7 +1310,7 @@ public class SequenceIntegrationTests
                 verifyFileInputs(basedir, fileNames, config, prefix, workbook);
                 validateReadsets(jobs, config);
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
                 throw e;
@@ -1368,10 +1368,9 @@ public class SequenceIntegrationTests
                 verifyFileInputs(basedir, fileNames, config, prefix, workbook);
                 validateReadsets(jobs, config);
             }
-            catch (Exception e)
+            catch (Throwable e)
             {
                 writeJobLogToLabKeyLog(log, jobName);
-
                 throw e;
             }
         }

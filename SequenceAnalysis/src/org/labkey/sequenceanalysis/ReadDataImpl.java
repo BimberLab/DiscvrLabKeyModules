@@ -222,7 +222,12 @@ public class ReadDataImpl implements ReadData
 
     public File getFile2(boolean allowArchived)
     {
-        return getFile(2, _fileId2, false);
+        if (!isPairedEnd())
+        {
+            return null;
+        }
+
+        return getFile(2, _fileId2, allowArchived);
     }
 
     public void setFile(File f, int fileIdx)
@@ -251,7 +256,7 @@ public class ReadDataImpl implements ReadData
         List<Double> values = ts.getArrayList(Double.class);
         if (!values.isEmpty())
         {
-            return values.get(0).intValue();
+            return values.getFirst().intValue();
         }
 
         return 0;
@@ -311,7 +316,8 @@ public class ReadDataImpl implements ReadData
     @Transient
     public boolean isPairedEnd()
     {
-        return getFileId2() != null;
+        // NOTE: this can include ReadData that exist in the DB, which will have fileIds, and newly created ones that just have file objects:
+        return getFileId2() != null || _cachedFiles.get(2) != null;
     }
 
     @Override
