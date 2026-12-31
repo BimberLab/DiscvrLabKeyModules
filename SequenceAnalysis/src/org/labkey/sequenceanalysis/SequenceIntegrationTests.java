@@ -2245,7 +2245,6 @@ public class SequenceIntegrationTests
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics");
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics.pdf");
             job1Files.add("paired1/Alignment/TestReadset1.bam.bai");
-            job1Files.add("paired1/Alignment/bwa-mem.log");
             job1Files.add("paired1/Alignment/paired1.preprocessed.fastq.gz.sai");
             job1Files.add("paired1/Alignment/paired2.preprocessed.fastq.gz.sai");
 
@@ -2257,7 +2256,6 @@ public class SequenceIntegrationTests
             job2Files.add("paired3/Alignment");
             job2Files.add("paired3/Alignment/TestReadset2.bam");
             job2Files.add("paired3/Alignment/paired3.preprocessed.bwa.bam");
-            job2Files.add("paired3/Alignment/bwa-mem.log");
             job2Files.add("paired3/Alignment/TestReadset2.summary.metrics");
             //job2Files.add("paired3/Alignment/TestReadset2.insertsize.metrics");
             job2Files.add("paired3/Alignment/TestReadset2.bam.bai");
@@ -2270,7 +2268,6 @@ public class SequenceIntegrationTests
             job3Files.add("paired4/Preprocessing/paired4.preprocessed.fastq");
             job3Files.add("paired4/Alignment");
             job3Files.add("paired4/Alignment/TestReadset3.bam");
-            job3Files.add("paired4/Alignment/bwa-mem.log");
             job3Files.add("paired4/Alignment/paired4.preprocessed.bwa.bam");
             job3Files.add("paired4/Alignment/TestReadset3.summary.metrics");
             //job3Files.add("paired4/Alignment/TestReadset3.insertsize.metrics");
@@ -2706,6 +2703,7 @@ public class SequenceIntegrationTests
             //note: these are no longer deleted unless intermediate files are cleaned up
             job1Files.add("s_G1_L001_R1_001/Alignment/s_G1_L001_R1_001.bwa-mem.bam");
             job1Files.add("s_G1_L002_R1_001/Alignment/s_G1_L002_R1_001.bwa-mem.bam");
+            job1Files.add("s_G1_L002_R1_001/Alignment/bwa-mem.log");
             job1Files.add("s_G1_L002_R1_001/Alignment");
 
 
