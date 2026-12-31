@@ -72,7 +72,6 @@ public class BWAMemWrapper extends BWAWrapper
             extraArgs.add("'" + StringUtils.join(rg, "\\t") + "'");
 
             double threadsForSamtools = getProvider().getParameterByName("threadsForSamtools").extractValue(getPipelineCtx().getJob(), getProvider(), getStepIdx(), Double.class, 0.0);
-
             int threadsForSamtoolsInt;
             if (threadsForSamtools < 1.0)
             {
@@ -139,7 +138,7 @@ public class BWAMemWrapper extends BWAWrapper
         bwaArgs.add(getExe().getPath());
         bwaArgs.add("mem");
         bwaArgs.add("-v");
-        bwaArgs.add("1");
+        bwaArgs.add("3");
         if (additionalArgs != null)
         {
             bwaArgs.addAll(additionalArgs);
@@ -170,10 +169,15 @@ public class BWAMemWrapper extends BWAWrapper
         samtoolsArgs.addAll(Arrays.asList("-b", "-h", "-S", "-T", "'" + referenceGenome.getWorkingFastaFile().getPath() + "'", "-o", "'" + bam.getPath() + "'", "-"));
         output.addCommandExecuted(StringUtils.join(samtoolsArgs, " "));
 
+        File bwaLogFile = FileUtil.appendName(bam.getParentFile(), "bwa-mem.log");
+        getLogger().debug("bwa-mem output will be written to: " + bwaLogFile);
+
         List<String> bashArgs = new ArrayList<>();
         bashArgs.add("/bin/bash");
+        bashArgs.add("-o");
+        bashArgs.add("pipefail");
         bashArgs.add("-c");
-        bashArgs.add(StringUtils.join(bwaArgs, " ") + " | " + StringUtils.join(samtoolsArgs, " "));
+        bashArgs.add(StringUtils.join(bwaArgs, " ") + " 2> " + bwaLogFile + " | " + StringUtils.join(samtoolsArgs, " "));
 
         execute(bashArgs);
 
@@ -183,5 +187,6 @@ public class BWAMemWrapper extends BWAWrapper
         }
 
         output.addOutput(bam, AlignmentOutputImpl.BAM_ROLE);
+        output.addIntermediateFile(bwaLogFile);
     }
 }

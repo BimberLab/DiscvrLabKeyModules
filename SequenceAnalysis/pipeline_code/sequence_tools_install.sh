@@ -177,12 +177,12 @@ then
     rm -Rf bwa-mem2*
     rm -Rf $LKTOOLS_DIR/bwa-mem2*
 
-    wget $WGET_OPTS https://github.com/bwa-mem2/bwa-mem2/releases/download/v2.2.1/bwa-mem2-2.2.1_x64-linux.tar.bz2
-    bunzip2 bwa-mem2-2.2.1_x64-linux.tar.bz2
-    tar -xf bwa-mem2-2.2.1_x64-linux.tar
+    wget $WGET_OPTS https://github.com/bwa-mem2/bwa-mem2/releases/download/v2.3/bwa-mem2-2.3_x64-linux.tar.bz2
+    bunzip2 bwa-mem2-2.3_x64-linux.tar.bz2
+    tar -xf bwa-mem2-2.3_x64-linux.tar
 
     # NOTE: all executables are needed:
-    install bwa-mem2-2.2.1_x64-linux/bwa-mem2* $LKTOOLS_DIR/
+    install bwa-mem2-2.3_x64-linux/bwa-mem2* $LKTOOLS_DIR/
 else
     echo "Already installed"
 fi
