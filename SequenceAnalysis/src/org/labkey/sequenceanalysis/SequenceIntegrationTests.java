@@ -2170,6 +2170,7 @@ public class SequenceIntegrationTests
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics");
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics.pdf");
             job1Files.add("paired1/Alignment/TestReadset1.bam.bai");
+            job1Files.add("paired1/Alignment/bwa-mem.log");
 
             //job2
             Set<String> job2Files = new HashSet<>(extraFiles);
@@ -2180,6 +2181,7 @@ public class SequenceIntegrationTests
             job2Files.add("paired3/Alignment/TestReadset2.summary.metrics");
             //job2Files.add("paired3/Alignment/TestReadset2.insertsize.metrics");
             job2Files.add("paired3/Alignment/TestReadset2.bam.bai");
+            job2Files.add("paired3/Alignment/bwa-mem.log");
 
             Set<String> job3Files = new HashSet<>(extraFiles);
             job3Files.add("paired4");
@@ -2189,6 +2191,7 @@ public class SequenceIntegrationTests
             job3Files.add("paired4/Alignment/TestReadset3.summary.metrics");
             //job3Files.add("paired4/Alignment/TestReadset3.insertsize.metrics");
             job3Files.add("paired4/Alignment/TestReadset3.bam.bai");
+            job3Files.add("paired4/Alignment/bwa-mem.log");
 
             validateAlignmentJob(jobs, job1Files, _readsets.get(0), 320, 102);
             validateAlignmentJob(jobs, job2Files, _readsets.get(1), 160, 51);
@@ -2552,29 +2555,8 @@ public class SequenceIntegrationTests
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics");
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics.pdf");
             job1Files.add("paired1/Alignment/TestReadset1.bam.bai");
+            job1Files.add("paired1/Alignment/bwa-mem.log");
             job1Files.addAll(indexFiles);
-
-//            //job2
-//            Set<String> job2Files = new HashSet<>(extraFiles);
-//            job2Files.add("paired3");
-//            job2Files.add("paired3/Alignment");
-//            job2Files.add("paired3/Alignment/TestReadset2.bam");
-//            job2Files.add("paired3/Alignment/paired3.bwa-mem.bam");
-//            job2Files.add("paired3/Alignment/TestReadset2.summary.metrics");
-//            //job2Files.add("paired3/Alignment/TestReadset2.insertsize.metrics");
-//            job2Files.add("paired3/Alignment/TestReadset2.bam.bai");
-//            //job2Files.addAll(indexFiles);
-//
-//            //job3
-//            Set<String> job3Files = new HashSet<>(extraFiles);
-//            job3Files.add("paired4");
-//            job3Files.add("paired4/Alignment");
-//            job3Files.add("paired4/Alignment/TestReadset3.bam");
-//            job3Files.add("paired4/Alignment/paired4.bwa-mem.bam");
-//            job3Files.add("paired4/Alignment/TestReadset3.summary.metrics");
-//            //job3Files.add("paired4/Alignment/TestReadset3.insertsize.metrics");
-//            job3Files.add("paired4/Alignment/TestReadset3.bam.bai");
-//            //job3Files.addAll(indexFiles);
 
             validateAlignmentJob(jobs, job1Files, _readsets.get(0), 320, 102, false);
             //validateAlignmentJob(jobs, job2Files, _readsets.get(1), 160, 51, false);
@@ -2622,6 +2604,7 @@ public class SequenceIntegrationTests
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics");
             job1Files.add("paired1/Alignment/TestReadset1.insertsize.metrics.pdf");
             job1Files.add("paired1/Alignment/TestReadset1.bam.bai");
+            job1Files.add("paired1/Alignment/bwa-mem.log");
 
             //job2
             Set<String> job2Files = new HashSet<>(extraFiles);
@@ -2632,6 +2615,7 @@ public class SequenceIntegrationTests
             job2Files.add("paired3/Alignment/TestReadset2.summary.metrics");
             //job2Files.add("paired3/Alignment/TestReadset2.insertsize.metrics");
             job2Files.add("paired3/Alignment/TestReadset2.bam.bai");
+            job2Files.add("paired3/Alignment/bwa-mem.log");
 
             //job3
             Set<String> job3Files = new HashSet<>(extraFiles);
@@ -2642,6 +2626,7 @@ public class SequenceIntegrationTests
             job3Files.add("paired4/Alignment/TestReadset3.summary.metrics");
             //job3Files.add("paired4/Alignment/TestReadset3.insertsize.metrics");
             job3Files.add("paired4/Alignment/TestReadset3.bam.bai");
+            job3Files.add("paired4/Alignment/bwa-mem.log");
 
             validateAlignmentJob(jobs, job1Files, _readsets.get(0), 320, 102, false);
             validateAlignmentJob(jobs, job2Files, _readsets.get(1), 160, 51, false);
@@ -2708,6 +2693,7 @@ public class SequenceIntegrationTests
             job1Files.add("s_G1_L001_R1_001/Alignment");
             job1Files.add("s_G1_L001_R1_001/Alignment/TestMergedReadset.bam");
             job1Files.add("s_G1_L001_R1_001/Alignment/TestMergedReadset.bam.bai");
+            job1Files.add("s_G1_L001_R1_001/Alignment/bwa-mem.log");
             job1Files.add("s_G1_L001_R1_001/Alignment/TestMergedReadset.summary.metrics");
             job1Files.add("s_G1_L001_R1_001/Alignment/TestMergedReadset.insertsize.metrics");
             job1Files.add("s_G1_L001_R1_001/Alignment/TestMergedReadset.insertsize.metrics.pdf");
@@ -2717,6 +2703,7 @@ public class SequenceIntegrationTests
             //note: these are no longer deleted unless intermediate files are cleaned up
             job1Files.add("s_G1_L001_R1_001/Alignment/s_G1_L001_R1_001.bwa-mem.bam");
             job1Files.add("s_G1_L002_R1_001/Alignment/s_G1_L002_R1_001.bwa-mem.bam");
+            job1Files.add("s_G1_L002_R1_001/Alignment/bwa-mem.log");
             job1Files.add("s_G1_L002_R1_001/Alignment");
 
 
